@@ -17,7 +17,7 @@ extends Resource
 
 ## QuadTreeNode
 ##
-## This is a node in the quad tree graph. It represents a bounding box on the screen
+## This is a node in the quad tree. It represents a bounding box on the screen
 ## and the node collects all objects which fall entirely into this rectangle.
 ##
 
@@ -30,8 +30,7 @@ class QuadTreeNode extends Resource:
 	@export var second : QuadTreeNode
 	## and the list of objects that are fully contained in the QuadTree. 
 	@export var elements: Array
-	
-	
+		
 
 	func _init(bounding_box: Rect2):
 		bbox = bounding_box
@@ -58,11 +57,9 @@ class QuadTreeNode extends Resource:
 			return nodes
 		
 		if first.bbox.encloses(obj_bb):	
-			nodes.append_array(first.find_touched_subtrees(obj_bb))
-			return nodes
+			nodes.append_array(first.find_touched_subtrees(obj_bb))			
 		elif second.bbox.encloses(obj_bb):
-			nodes.append_array(second.find_touched_subtrees(obj_bb))
-			return nodes
+			nodes.append_array(second.find_touched_subtrees(obj_bb))			
 		else:
 			nodes.append_array(first.find_touched_subtrees(obj_bb))
 			nodes.append_array(second.find_touched_subtrees(obj_bb))
@@ -98,25 +95,32 @@ class QuadTreeNode extends Resource:
 				return r
 		return self
 
-	"""
-	func _recursive_add(object: Object, obj_bbox: Rect2, capacity: int):
+
+	func _recursive_add(object: Object, obj_bbox: Rect2, tree):
 		if not bbox.encloses(obj_bbox):
 			# if the object does not fit into our bounding box, we shrink its
 			# bounding box so that it fits...
 			obj_bbox = bbox.intersection(obj_bbox)
 		if has_children():
+			# see if we can add the object to one of our children
 			if first.bbox.encloses(obj_bbox):
-				_recursive_add(object, obj_bbox, capacity)
+				first._recursive_add(object, obj_bbox, tree)		
 			elif second.bbox.encloses(obj_bbox):
-				_recursive
-			
-		else:
+				second._recursive_add(object, obj_bbox, tree)		
+			elif bbox.get_area() > tree.pushdown_factor * obj_bbox.get_area():
+				# An object that lies on the boundary will get pushed down into
+				# both child subtrees if it takes less than the given 
+				# area. This is a heuristic to avoid pushing very large objects
+				# too far down into the tree.
+				first._recursive_add(object, obj_bbox, tree)
+				second._recursive_add(object, obj_bbox, tree)				
+			else:
+				elements.append(object)
+		else:			
 			elements.append(object)
-			if elements.size() > capacity:
-				tree_node.split_in_the_middle(self)
-	"""		
-			
-
+			if elements.size() > tree._box_capacity:
+				split_in_the_middle(tree)
+	
 
 
 	func split_in_the_middle(tree):	
@@ -144,7 +148,7 @@ class QuadTreeNode extends Resource:
 		var j = elements.size()		
 		while j > 0:
 			j=j-1
-			var element = elements[j]			
+			var element = elements[j]
 			var element_bbox = tree.get_bounding_box(element)
 			# we need this in case we're dealing with an element that isn't entirely enclosed by 
 			# this node's bounding box. In that case, we find the part of the element that lies 
@@ -178,6 +182,13 @@ const UNKNOWN_BOUNDING_BOX = Rect2(-INF, -INF, INF, INF)
 ## other)
 @export var _box_capacity: int = 1
 
+## Objects that cross the middle of a node's box will be pushed down into both
+## subtrees if the node's box is pushdown_factor times the size of the object's
+## bounding box. Set this to a very large number if you want to always keep an 
+## object in a box that completely contains it.
+@export var pushdown_factor : int = 4
+
+
 ## If you set this callable, it will override the default behaviour of the quadtree
 ## to determine the bounding box of the objects that are inserted into it.
 @export var _bbox_func : Callable
@@ -188,25 +199,25 @@ func _init(bounding_box: Rect2, box_capacity : int):
 	_box_capacity = box_capacity
 
 ## Adds an object to the tree. 
-# Note: If we want to change the algorithm so that small objects are not stored in the top
-# nodes, we need to rewrite this to not just find a single tree node to add the element but 
-# recursively determine the nodes where it ends up. 
+# Note: This tries to add elements as leaves. If an element crosses a border, it
+# is generally added to both child nodes of the tree to push it further down the
+# tree. This is to avoid having to check against objects that cross top-level 
+# boundaries, but it has the drawback that large objects will be referenced in
+# lots of subtrees. We need to find a heuristic that can help decide whether to
+# push an object further down in the tree or keep it at the current level.
 func add_object(object: Object) -> bool:
 	var obj_bbox = get_bounding_box(object)
 	if obj_bbox == UNKNOWN_BOUNDING_BOX:
 		push_warning("Can't add object: Could not determine it's bounding box: ", object)
 		return false
 		
-	var tree_node = _root.find_enclosing_subtree(obj_bbox)	
-	if tree_node == null:
-		push_warning("Can't add object: It's not inside the bounding box: ", get_bounding_box(object))
+	if _root.bbox.encloses(obj_bbox) or _root.bbox.intersects(obj_bbox):
+		_root._recursive_add(object, obj_bbox, self)		
+		return true
+	else:
+		push_warning("Won't add object: It's entirely outside the bounding box: ", get_bounding_box(object))
 		return false
 	
-	tree_node.elements.append(object)
-	
-	if tree_node.elements.size() > _box_capacity and not tree_node.has_children():		
-		tree_node.split_in_the_middle(self)
-	return true
 
 
 ## Given a bounding box, this finds all the subtrees which contain elements 
@@ -218,6 +229,24 @@ func find_touched_subtrees(bounding_box: Rect2):
 ## Returns the subtree that fully contains the bounding box.
 func find_enclosing_subtree(bounding_box: Rect2):
 	return 	_root.find_enclosing_subtree(bounding_box)
+
+# Counts all objects in the tree by doing a breath first search
+func dbg_count_objects_in_tree():
+	var agenda = [_root]
+	var elements = {}
+	var count = 0
+	while agenda:
+		var node = agenda.pop_front()
+		if node.has_children():
+			agenda.append(node.first)
+			agenda.append(node.second)
+		for element in node.elements:
+			if not elements.has(element):
+				elements[element] = 1
+				count += 1
+			elements[element] += 1
+	return count
+
 
 
 # This is a helper function to get an object's bounding box. This is a bit more
