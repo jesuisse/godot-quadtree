@@ -3,21 +3,29 @@ extends Resource
 ## QuadTree implementation
 ##
 ## This implementation assumes that we need to accomodate any number of objects
-## which may move at any time.
-## There is a heuristic to handle objects which cross boundaries. It is used
-## to decide whether to store the object in the node that fully encloses it or
-## push it down into both child nodes in the hope of not creating too many 
-## duplicate references.
 ##
 ## The quadtree is actually implemented as a binary tree internally which 
 ## always splits along the longer axis, which, in practice, means that the 
 ## direction of the splits alternates unless you have a perfect square, in 
-## which case this implementation fails.
+## which case this implementation fails. 
+##
+## Objects are always stored in the tree node that fully contains them.
+##
+## Objects which cross boundaries could be pushed down into both children, 
+## which would move them away from the toplevel and keep us from doing an
+## intersection test for them on every single query. We could use a heuristic
+## to determine how far down we want to push an object before we store it in 
+## a node. However, profiling the performance of this solution shows that the
+## simpler solution of always storing an object in the node that fully encloses
+## it, even if it's the top node, performs much better, most likely because 
+## there are much less subtrees to traverse while querying the tree, and this
+## outweights any benefits we'll get from having to perform less intersection
+## tests in get_objects.
 
 
 ## This is a helper class that encapsulates a pre-allocated Array which will
 ## accept elements one by one and grow at the end. It can also be iterated over.
-class SubtreeList extends Resource:	
+class PreAllocatedList extends Resource:
 	var list
 	var first_free
 
@@ -48,6 +56,15 @@ class SubtreeList extends Resource:
 	func _iter_get(current):
 		return list[current]
 
+## This is used to store an object and it's bounding box in the QuadTree.  
+class QuadTreeElement:
+	var object
+	var bbox : Rect2
+	
+	func _init(a_object, a_bbox: Rect2):
+		object = a_object
+		bbox = a_bbox
+
 
 ## QuadTreeNode
 ##
@@ -57,13 +74,14 @@ class SubtreeList extends Resource:
 ## split vertically if their parent split horizontally, and vice versa.
 class QuadTreeNode extends Resource:
 
-	@export var bbox : Rect2 
-	## first child QuadTreeElement
-	@export var first : QuadTreeNode
-	## second child QuadTreeElement
-	@export var second : QuadTreeNode
+	var bbox : Rect2 
+	## first child (left or top half of bbox)
+	var first : QuadTreeNode
+	## second child (right or bottom half of bbox)
+	var second : QuadTreeNode
 	## and the list of objects that are fully contained in the QuadTree. 
-	@export var elements: Array
+	var elements: Array[QuadTreeElement]
+		
 		
 
 	func _init(bounding_box: Rect2):
@@ -71,33 +89,39 @@ class QuadTreeNode extends Resource:
 		first = null
 		second = null
 		elements = []
+		
 
 	func has_children():
 		# one test is enough because if we have one, then we have the other, too
 		return first != null
 
 
-	func find_touched_subtrees(obj_bounding_box: Rect2, results: SubtreeList):
-		var obj_bb = obj_bounding_box
-		
-		if bbox.intersects(obj_bb):
-			# reduce the bounding box to the area we enclose
-			obj_bb = bbox.intersection(obj_bb)	
+	## Heart of the query algorithm. Given a bounding box, this finds all the quadtree subtrees which
+	## contain elements which might fulfill the query (e.g. contain objects which may be at least partly
+	## in the query bounding box).
+	## Note: This is performance critical and has been profiled and optimized. Yes, parts of it are
+	## ugly, but they are ugly for a reason. For example, we pass in a PreAllocatedList which will 
+	## collect the resulting list of subtrees. This has much better performance than dynamically 
+	## constructing and returning a result array.
+	func find_touched_subtrees(query_bounding_box: Rect2, results: PreAllocatedList):
 		
 		if elements.size() > 0:
 			results.push_back(self)
-			
-		
-		if not has_children():
+				
+		# if not has_children() (but we're saving the function call to gain some performance)
+		if first == null:
 			return
 		
-		if first.bbox.encloses(obj_bb):	
-			first.find_touched_subtrees(obj_bb, results)
-		elif second.bbox.encloses(obj_bb):
-			second.find_touched_subtrees(obj_bb, results)
+		if first.bbox.encloses(query_bounding_box):	
+			first.find_touched_subtrees(query_bounding_box, results)
+		elif second.bbox.encloses(query_bounding_box):
+			second.find_touched_subtrees(query_bounding_box, results)
 		else:
-			first.find_touched_subtrees(obj_bb, results)
-			second.find_touched_subtrees(obj_bb, results)
+			# TODO: See if we can beat Rect2.intersection in performance. We actually don't need
+			# to perform two full intersections, we might get better results with our own, simpler 
+			# implementation
+			first.find_touched_subtrees(first.bbox.intersection(query_bounding_box), results)
+			second.find_touched_subtrees(second.bbox.intersection(query_bounding_box), results)
 
 
 	# Returns the QuadTreeElement which encloses the given bounding box.
@@ -130,27 +154,16 @@ class QuadTreeNode extends Resource:
 
 
 	func _recursive_add(object: Object, obj_bbox: Rect2, tree):
-		if not bbox.encloses(obj_bbox):
-			# if the object does not fit into our bounding box, we shrink its
-			# bounding box so that it fits...
-			obj_bbox = bbox.intersection(obj_bbox)
 		if has_children():
 			# see if we can add the object to one of our children
 			if first.bbox.encloses(obj_bbox):
-				first._recursive_add(object, obj_bbox, tree)		
-			elif second.bbox.encloses(obj_bbox):
-				second._recursive_add(object, obj_bbox, tree)		
-			elif bbox.get_area() > tree.pushdown_factor * obj_bbox.get_area():
-				# An object that lies on the boundary will get pushed down into
-				# both child subtrees if it takes less than the given 
-				# area. This is a heuristic to avoid pushing very large objects
-				# too far down into the tree.
 				first._recursive_add(object, obj_bbox, tree)
-				second._recursive_add(object, obj_bbox, tree)				
+			elif second.bbox.encloses(obj_bbox):
+				second._recursive_add(object, obj_bbox, tree)
 			else:
-				elements.append(object)
-		else:			
-			elements.append(object)
+				elements.append(QuadTreeElement.new(object, obj_bbox))				
+		else:
+			elements.append(QuadTreeElement.new(object, obj_bbox))			
 			if elements.size() > tree._box_capacity:
 				split_in_the_middle(tree)
 	
@@ -182,24 +195,20 @@ class QuadTreeNode extends Resource:
 		while j > 0:
 			j=j-1
 			var element = elements[j]
-			var element_bbox = tree.get_bounding_box(element)
+			var element_bbox = element.bbox
 			# we need this in case we're dealing with an element that isn't entirely enclosed by 
 			# this node's bounding box. In that case, we find the part of the element that lies 
 			# inside this node's bounding box to make it possible for either the first or the second
 			# child to fully contain it.
 			element_bbox = bbox.intersection(element_bbox)
 			if first.bbox.encloses(element_bbox):
-				first.elements.append(element)		
+				first.elements.append(element)	
 				elements.remove_at(j)
 			elif second.bbox.encloses(element_bbox):
 				second.elements.append(element)
 				elements.remove_at(j)
-			else:
-				pass
-				# This would add an object that doesn't fit in either child into both children
-				#first.elements.append(element)
-				#second.elements.append(element)
-				#elements.remove_at(j)
+				
+			
 
 ## This will be returned by get_bounding_box if it can't determine the bounding box
 ## of an object.			
@@ -215,12 +224,6 @@ const UNKNOWN_BOUNDING_BOX = Rect2(-INF, -INF, INF, INF)
 ## other)
 @export var _box_capacity: int = 1
 
-## Objects that cross the middle of a node's box will be pushed down into both
-## subtrees if the node's box is pushdown_factor times the size of the object's
-## bounding box. Set this to a very large number if you want to always keep an 
-## object in a box that completely contains it.
-@export var pushdown_factor : int = 4
-
 
 ## If you set this callable, it will override the default behaviour of the quadtree
 ## to determine the bounding box of the objects that are inserted into it.
@@ -232,44 +235,50 @@ func _init(bounding_box: Rect2, box_capacity : int):
 	_box_capacity = box_capacity
 
 ## Adds an object to the tree. 
-# Note: This tries to add elements as leaves. If an element crosses a border, it
-# is generally added to both child nodes of the tree to push it further down the
-# tree. This is to avoid having to check against objects that cross top-level 
-# boundaries, but it has the drawback that large objects will be referenced in
-# lots of subtrees. We need to find a heuristic that can help decide whether to
-# push an object further down in the tree or keep it at the current level.
-func add_object(object: Object) -> bool:
-	var obj_bbox = get_bounding_box(object)
-	if obj_bbox == UNKNOWN_BOUNDING_BOX:
-		push_warning("Can't add object: Could not determine it's bounding box: ", object)
-		return false
-		
-	if _root.bbox.encloses(obj_bbox) or _root.bbox.intersects(obj_bbox):
-		_root._recursive_add(object, obj_bbox, self)		
-		return true
-	else:
-		push_warning("Won't add object: It's entirely outside the bounding box: ", get_bounding_box(object))
-		return false
+func add_object(object, obj_bounding_box: Rect2) -> bool:			
+	if not _root.bbox.encloses(obj_bounding_box):
+		obj_bounding_box = _root.bbox.intersection(obj_bounding_box)
+			
+	_root._recursive_add(object, obj_bounding_box, self)
+	return true
+	
+	
 
-## Returns a set of all objects which are at least partly in the bounding box 
-## Note: The returned value is a Dictionary with the objects stored in the keys.
-func get_candidate_objects(obj_bounding_box: Rect2):
-	var nodes = find_touched_subtrees(obj_bounding_box)
-	var objects = {}	
+## Returns a list of all objects which are at least partly in the bounding box 
+func get_objects(query_bounding_box: Rect2) -> PreAllocatedList:
+	var nodes = find_touched_subtrees(query_bounding_box)
+	#var duplicates = {}
+	var objects = PreAllocatedList.new()
 	for node in nodes:
-		for obj in node.elements:
-			if obj in objects:
-				continue
-			if obj_bounding_box.intersects(get_bounding_box(obj)):
-				objects[obj] = true
+		for element in node.elements:		
+			if query_bounding_box.intersects(element.bbox):
+				objects.push_back(element.object)
 	return objects
+
+## Returns a Dictionary of all objects which are at least partly in the given
+## bounding box, with the objects being the keys.
+func get_objects_as_dictionary(query_bounding_box: Rect2) -> Dictionary:
+	var nodes = find_touched_subtrees(query_bounding_box)	
+	var objects = {}
+	for node in nodes:
+		for element in node.elements:		
+			if query_bounding_box.intersects(element.bbox):
+				objects[element.object] = true
+	return objects
+
+
+
 
 
 ## Given a bounding box, this finds all the subtrees which contain elements 
 ## which must be checked.
-func find_touched_subtrees(bounding_box: Rect2):
-	var results = SubtreeList.new(500)
-	_root.find_touched_subtrees(bounding_box, results)
+func find_touched_subtrees(query_bounding_box: Rect2):
+	var results = PreAllocatedList.new()
+	if not _root.bbox.encloses(query_bounding_box):
+		# make sure we have a valid bounding box
+		query_bounding_box = _root.bbox.intersection(query_bounding_box)
+	# TODO: we should now check whether the intersection is not empty	
+	_root.find_touched_subtrees(query_bounding_box, results)
 	return results
 	
 
@@ -294,24 +303,3 @@ func dbg_count_objects_in_tree():
 				count += 1
 			elements[element] += 1
 	return count
-
-
-
-# This is a helper function to get an object's bounding box. This is a bit more
-# involved, since we want to support CanvasItem descendants, e.g. Control and
-# Node2d, out of the box, but they can have a complicated transform and we will
-# first have to transform them into "our" coordinate space. That's a job for 
-# later, though, but it will go in here.
-# For now, we only support untransformed Sprite2Ds and untransformed other objects
-# which have g get_bounding_box method.
-func get_bounding_box(object) -> Rect2:
-	if _bbox_func:
-		return _bbox_func.call(object)
-	elif object.has_method("get_bounding_box"):
-		return object.get_bounding_box()
-	elif object is Sprite2D:
-		var sprite = (object as Sprite2D)		
-		var obj_bbox = sprite.get_rect()
-		return Rect2(sprite.position + obj_bbox.position * sprite.scale, obj_bbox.size*sprite.scale)
-	else:
-		return UNKNOWN_BOUNDING_BOX

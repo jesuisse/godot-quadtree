@@ -5,8 +5,9 @@ const ColoredRect = preload("colored_rect.gd")
 
 ## The total size of the canvas. 
 ##
-## Note: Changing the size is an expensive operation.
-@export var canvas_rect : Rect2 = Rect2(-10000, -10000, 20000, 20000):
+## Note: Changing the size is an expensive operation and currently not
+## implemented!
+@export var canvas_rect : Rect2 = Rect2(-30000, -30000, 60000, 60000):
 	set(x):
 		canvas_rect = x
 		# TODO: we need to recreate the quadtree!!!
@@ -48,9 +49,9 @@ func _gui_input(event):
 
 func _draw():
 	draw_rect(Rect2(origin.position+mouse_bb.position, mouse_bb.size), Color(0.6, 0.6, 0.6, 0.4), true, -1, false)
-	var candidates = quadtree.get_candidate_objects(mouse_bb)
-	for candidate in candidates:
-		var r = quadtree.get_bounding_box(candidate)
+	var objects = quadtree.get_objects(mouse_bb)
+	for obj in objects:
+		var r = obj.get_bounding_box()
 		draw_rect(Rect2(origin.position+r.position, r.size), Color.MAGENTA, false, 2, false)
 	
 func _on_resized() -> void:
@@ -65,22 +66,22 @@ func _rand(mean, std):
 	return clamp(val, 0, 2*mean)
 
 func _create_boxes(n : int):
-	quadtree = QuadTree.new(canvas_rect, 1)
+	quadtree = QuadTree.new(canvas_rect, 1)	
 	for i in n:
 		var p = Vector2(randf() * canvas_rect.size.x + canvas_rect.position.x, randf() * canvas_rect.size.y + canvas_rect.position.y)
 		var s = Vector2(max(3,_rand(50, 40)), max(3, _rand(40, 30)))
 		var c = Color(randf(), randf(), randf(), 0.3)
 		var rect = ColoredRect.new(p, s, c)
-		origin.add_child(rect)
-		quadtree.add_object(rect)
+		#origin.add_child(rect)
+		quadtree.add_object(rect, rect.get_bounding_box())
 
 
 func _ready():
 	rng = RandomNumberGenerator.new()
-	rng.randomize() 
+	#rng.randomize() 
 	
 	set_origin_to_view_center()	
-	_create_boxes(64000)
+	_create_boxes(500000)
 	
 	
 	
