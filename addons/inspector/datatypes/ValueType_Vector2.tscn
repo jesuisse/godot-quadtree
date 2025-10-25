@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3 uid="uid://cgvga4n6jcqcg"]
+
+[ext_resource type="Script" uid="uid://leibaum6oh0q" path="res://addons/inspector/datatypes/value_type_vector_2.gd" id="1_0u1rp"]
+[ext_resource type="StyleBox" uid="uid://54bl73vy7dnn" path="res://addons/inspector/theme/lineedit_normal_stylebox.tres" id="1_reg2f"]
+[ext_resource type="StyleBox" uid="uid://c8hfuksb1nxgx" path="res://addons/inspector/theme/lineedit_focus_stylebox.tres" id="2_v5xj5"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_p862u"]
+font_size = 15
+font_color = Color(1, 0.19446039, 0.17953873, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_ukqej"]
+font_size = 15
+font_color = Color(0, 1, 0.05132103, 1)
+
+[node name="Vector2" type="HBoxContainer"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_constants/separation = 4
+script = ExtResource("1_0u1rp")
+
+[node name="LabelX" type="Label" parent="."]
+layout_mode = 2
+text = "x"
+label_settings = SubResource("LabelSettings_p862u")
+
+[node name="ValueXComponent" type="LineEdit" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("1_reg2f")
+theme_override_styles/focus = ExtResource("2_v5xj5")
+text = "0.232"
+alignment = 1
+
+[node name="LabelY" type="Label" parent="."]
+layout_mode = 2
+text = "y"
+label_settings = SubResource("LabelSettings_ukqej")
+
+[node name="ValueYComponent" type="LineEdit" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("1_reg2f")
+theme_override_styles/focus = ExtResource("2_v5xj5")
+text = "0.7545"
+alignment = 1

@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3 uid="uid://c7r1tj10wohbf"]
+
+[ext_resource type="Script" uid="uid://duccy5kjupm8u" path="res://addons/inspector/datatypes/value_type_number.gd" id="1_n4utn"]
+[ext_resource type="StyleBox" uid="uid://54bl73vy7dnn" path="res://addons/inspector/theme/lineedit_normal_stylebox.tres" id="2_bsg52"]
+[ext_resource type="StyleBox" uid="uid://c8hfuksb1nxgx" path="res://addons/inspector/theme/lineedit_focus_stylebox.tres" id="3_nrmq6"]
+
+[node name="Number" type="HBoxContainer"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_constants/separation = 16
+script = ExtResource("1_n4utn")
+
+[node name="Value" type="LineEdit" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("2_bsg52")
+theme_override_styles/focus = ExtResource("3_nrmq6")
+alignment = 1

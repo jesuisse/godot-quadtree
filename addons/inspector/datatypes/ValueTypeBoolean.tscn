@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://2nsiw8o6mmak"]
+
+[ext_resource type="Script" uid="uid://f3d660v41xmf" path="res://addons/inspector/datatypes/value_type_boolean.gd" id="1_j5quk"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qy24m"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+draw_center = false
+
+[sub_resource type="DPITexture" id="DPITexture_qy24m"]
+_source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"14\" height=\"14\" x=\"1\" y=\"1\" fill=\"#fff\" fill-opacity=\".37\" rx=\"2.333\"/><path fill=\"#1a1a1a\" fill-opacity=\".5\" d=\"m11.5 3.75-5.6 5.6-1.7-1.7-1.5 1.5 3.2 3.2 7.1-7.1z\"/></svg>
+"
+
+[node name="CheckButton" type="CheckBox"]
+size_flags_horizontal = 6
+size_flags_stretch_ratio = 1.5
+theme_override_styles/focus = SubResource("StyleBoxFlat_qy24m")
+theme_override_icons/unchecked = SubResource("DPITexture_qy24m")
+text = "On"
+script = ExtResource("1_j5quk")

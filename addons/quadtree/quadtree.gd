@@ -2,25 +2,27 @@ extends Resource
 ## (c) 2025 by Pascal Schuppli
 ## QuadTree implementation
 ##
-## There's two use cases: In the first, we have a number of preexisting, static
-## objects which do not move and we want to add them to the quad tree. In that
-## case, we can optimize the tree.
-## In the second, we have a quad tree that needs to accomondate any number of
-## objects which might move at any time. 
-## In order to deal with both use cases at once, we first build a tree that
-## starts with a given bounding box and then starts each bounding box exactly
-## in the middle, along the longer axis, to create two children. That's use
-## case 2. No matter where you add objects, the splits stay the same. We then 
-## provide optimizations for building a more efficient tree when we already 
-## have pre-existing objects.
+## This implementation assumes that we need to accomodate any number of objects
+## which may move at any time.
+## There is a heuristic to handle objects which cross boundaries. It is used
+## to decide whether to store the object in the node that fully encloses it or
+## push it down into both child nodes in the hope of not creating too many 
+## duplicate references.
+##
+## The quadtree is actually implemented as a binary tree internally which 
+## always splits along the longer axis, which, in practice, means that the 
+## direction of the splits alternates unless you have a perfect square, in 
+## which case this implementation fails.
+
+
 
 
 ## QuadTreeNode
 ##
 ## This is a node in the quad tree. It represents a bounding box on the screen
 ## and the node collects all objects which fall entirely into this rectangle.
-##
-
+## The node can be split in the middle and then has two child nodes, which will
+## split vertically if their parent split horizontally, and vice versa.
 class QuadTreeNode extends Resource:
 
 	@export var bbox : Rect2 
@@ -41,7 +43,7 @@ class QuadTreeNode extends Resource:
 	func has_children():
 		# one test is enough because if we have one, then we have the other, too
 		return first != null
-		
+
 
 	func find_touched_subtrees(obj_bounding_box: Rect2):
 		var obj_bb = obj_bounding_box
@@ -65,7 +67,7 @@ class QuadTreeNode extends Resource:
 			nodes.append_array(second.find_touched_subtrees(obj_bb))
 		
 		return nodes
-		
+	
 
 	# Returns the QuadTreeElement which encloses the given bounding box.
 	func find_enclosing_subtree(obj_bounding_box: Rect2):
@@ -126,10 +128,10 @@ class QuadTreeNode extends Resource:
 	func split_in_the_middle(tree):	
 		var size
 		var start
+		# TODO: We need to figure out how to determine the split direction in a perfect square!		
 		if bbox.size.x > bbox.size.y:
 			size = Vector2(bbox.size.x/2, bbox.size.y)
-			start = Vector2(size.x, 0)
-			
+			start = Vector2(size.x, 0)			
 		else:
 			size = Vector2(bbox.size.x, bbox.size.y/2)
 			start = Vector2(0, size.y)
@@ -217,7 +219,19 @@ func add_object(object: Object) -> bool:
 	else:
 		push_warning("Won't add object: It's entirely outside the bounding box: ", get_bounding_box(object))
 		return false
-	
+
+## Returns a set of all objects which are at least partly in the bounding box 
+## Note: The returned value is a Dictionary with the objects stored in the keys.
+func get_candidate_objects(obj_bounding_box: Rect2):
+	var nodes = find_touched_subtrees(obj_bounding_box)
+	var objects = {}
+	for node in nodes:
+		for obj in node.elements:
+			if obj in objects:
+				continue
+			if obj_bounding_box.intersects(get_bounding_box(obj)):
+				objects[obj] = true
+	return objects
 
 
 ## Given a bounding box, this finds all the subtrees which contain elements 

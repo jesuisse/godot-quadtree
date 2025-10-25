@@ -1,0 +1,53 @@
+[gd_scene load_steps=3 format=3 uid="uid://bpbg310f36jvk"]
+
+[ext_resource type="StyleBox" uid="uid://54bl73vy7dnn" path="res://addons/inspector/theme/lineedit_normal_stylebox.tres" id="1_ua8f0"]
+[ext_resource type="StyleBox" uid="uid://c8hfuksb1nxgx" path="res://addons/inspector/theme/lineedit_focus_stylebox.tres" id="2_i2x80"]
+
+[node name="Vector3" type="HBoxContainer"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_constants/separation = 4
+
+[node name="LabelX" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83203125, 0, 0.11350353, 1)
+theme_override_font_sizes/font_size = 15
+text = "x"
+
+[node name="ValueX" type="LineEdit" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("1_ua8f0")
+theme_override_styles/focus = ExtResource("2_i2x80")
+text = "0.232"
+alignment = 1
+
+[node name="LabelY" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0054621915, 0.69140625, 0, 1)
+theme_override_font_sizes/font_size = 15
+text = "y"
+
+[node name="ValueY" type="LineEdit" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("1_ua8f0")
+theme_override_styles/focus = ExtResource("2_i2x80")
+text = "0.7545"
+alignment = 1
+
+[node name="LabelZ" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.5087352, 1, 1)
+text = "z"
+
+[node name="ValueZ" type="LineEdit" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = ExtResource("1_ua8f0")
+theme_override_styles/focus = ExtResource("2_i2x80")
+text = "0.18932"
+alignment = 1

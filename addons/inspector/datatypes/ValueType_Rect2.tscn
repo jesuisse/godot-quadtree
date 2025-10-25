@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3 uid="uid://dfu4aftxn57el"]
+
+[ext_resource type="Script" uid="uid://did81v1mpqypp" path="res://addons/inspector/datatypes/value_type_rect_2d.gd" id="1_83fje"]
+[ext_resource type="LabelSettings" uid="uid://d285qkjev2woh" path="res://addons/inspector/theme/main_data_label_settings.tres" id="1_qwd8v"]
+[ext_resource type="PackedScene" uid="uid://cgvga4n6jcqcg" path="res://addons/inspector/datatypes/ValueType_Vector2.tscn" id="2_83fje"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l2nom"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.09375, 0.09375, 0.09375, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Rect2" type="PanelContainer"]
+offset_right = 172.0
+offset_bottom = 30.0
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_styles/panel = SubResource("StyleBoxFlat_l2nom")
+script = ExtResource("1_83fje")
+
+[node name="RectComponents" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="Position" type="HBoxContainer" parent="RectComponents"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="RectComponents/Position"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "position"
+label_settings = ExtResource("1_qwd8v")
+
+[node name="Vector2" parent="RectComponents/Position" instance=ExtResource("2_83fje")]
+layout_mode = 2
+
+[node name="Size" type="HBoxContainer" parent="RectComponents"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="RectComponents/Size"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "size"
+label_settings = ExtResource("1_qwd8v")
+
+[node name="Vector2" parent="RectComponents/Size" instance=ExtResource("2_83fje")]
+layout_mode = 2

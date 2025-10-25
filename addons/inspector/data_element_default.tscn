@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3 uid="uid://dp1hubyygm7vj"]
+
+[ext_resource type="Script" uid="uid://co1c1pe8rncdt" path="res://addons/inspector/dataline_standard.gd" id="1_aduxs"]
+[ext_resource type="LabelSettings" uid="uid://d285qkjev2woh" path="res://addons/inspector/theme/main_data_label_settings.tres" id="2_lvwat"]
+[ext_resource type="Texture2D" uid="uid://ch4i1ayvdny0l" path="res://addons/inspector/icons/DragHandle.svg" id="2_xjfnl"]
+
+[node name="DataElement" type="HBoxContainer"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+script = ExtResource("1_aduxs")
+
+[node name="Button" type="Button" parent="."]
+visible = false
+layout_mode = 2
+theme_override_colors/icon_normal_color = Color(0.48828125, 0.48828125, 0.48828125, 1)
+theme_override_constants/icon_max_width = 0
+icon = ExtResource("2_xjfnl")
+flat = true
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Some element"
+label_settings = ExtResource("2_lvwat")
+horizontal_alignment = 2
+
+[node name="Value" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_font_sizes/font_size = 15
+text = "Unknown Type"
+horizontal_alignment = 1

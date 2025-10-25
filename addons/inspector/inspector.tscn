@@ -1,0 +1,129 @@
+[gd_scene load_steps=11 format=3 uid="uid://dghn0ykqh30fi"]
+
+[ext_resource type="StyleBox" uid="uid://su6lrsaomiyi" path="res://addons/inspector/theme/foldable_title_hover_stylebox.tres" id="1_pwlwo"]
+[ext_resource type="Script" uid="uid://dxop0msnte56l" path="res://addons/inspector/inspector.gd" id="1_qy24m"]
+[ext_resource type="StyleBox" uid="uid://bn1ti7jag7w7i" path="res://addons/inspector/theme/foldable_title_stylebox.tres" id="1_wrpjc"]
+[ext_resource type="StyleBox" uid="uid://c0wyvm71lvavx" path="res://addons/inspector/theme/foldable_title_focus_stylebox.tres" id="2_6em08"]
+[ext_resource type="StyleBox" uid="uid://b1axif6ydbtpg" path="res://addons/inspector/theme/header_buttons_focused_stylebox.tres" id="2_dc6jx"]
+[ext_resource type="Texture2D" uid="uid://bvk6g5yjk0dpr" path="res://addons/inspector/icons/ArrowLeft.svg" id="3_fihpt"]
+[ext_resource type="Texture2D" uid="uid://b64mgr0fdru31" path="res://addons/inspector/icons/ArrowRight.svg" id="4_mmdkj"]
+[ext_resource type="Texture2D" uid="uid://7nkiegfppn6q" path="res://addons/inspector/icons/ArrowDown.svg" id="5_ajbce"]
+[ext_resource type="StyleBox" uid="uid://d2akegyhcroqu" path="res://addons/inspector/theme/itemlist_history_focus_stylebox.tres" id="6_fihpt"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fihpt"]
+bg_color = Color(0.12941177, 0.12941177, 0.12941177, 1)
+draw_center = false
+
+[node name="Inspector" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_qy24m")
+unregistered_category_index = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BackButton" type="Button" parent="VBoxContainer/Header"]
+layout_mode = 2
+theme_override_styles/focus = ExtResource("2_dc6jx")
+icon = ExtResource("3_fihpt")
+flat = true
+
+[node name="ForwardButton" type="Button" parent="VBoxContainer/Header"]
+layout_mode = 2
+theme_override_styles/focus = ExtResource("2_dc6jx")
+disabled = true
+icon = ExtResource("4_mmdkj")
+flat = true
+
+[node name="Title" type="Label" parent="VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = "node_list (18000 elements)"
+horizontal_alignment = 1
+
+[node name="ToggleHistoryButton" type="Button" parent="VBoxContainer/Header"]
+layout_mode = 2
+theme_override_styles/focus = ExtResource("2_dc6jx")
+icon = ExtResource("5_ajbce")
+flat = true
+
+[node name="HistoryItems" type="ItemList" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/focus = ExtResource("6_fihpt")
+auto_height = true
+wraparound_items = false
+item_count = 3
+item_0/text = "Toplevel"
+item_1/text = "session_items: Dictionary"
+item_2/text = "session_items.node_list: Array"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CategoryContainer" type="VBoxContainer" parent="VBoxContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Parameters" type="FoldableContainer" parent="VBoxContainer/ScrollContainer/CategoryContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/title_panel = ExtResource("1_wrpjc")
+theme_override_styles/title_hover_panel = ExtResource("1_pwlwo")
+theme_override_styles/title_collapsed_panel = ExtResource("1_wrpjc")
+theme_override_styles/focus = ExtResource("2_6em08")
+theme_override_styles/panel = SubResource("StyleBoxFlat_fihpt")
+title = "Parameters"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ScrollContainer/CategoryContainer/Parameters"]
+layout_mode = 2
+
+[node name="PolledProperties" type="FoldableContainer" parent="VBoxContainer/ScrollContainer/CategoryContainer"]
+layout_mode = 2
+tooltip_text = "Elements in this category are continuously polled multiple times per second. "
+theme_override_font_sizes/font_size = 15
+theme_override_styles/title_panel = ExtResource("1_wrpjc")
+theme_override_styles/title_hover_panel = ExtResource("1_pwlwo")
+theme_override_styles/title_collapsed_panel = ExtResource("1_wrpjc")
+theme_override_styles/focus = ExtResource("2_6em08")
+folded = true
+title = "Polled Property Values"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ScrollContainer/CategoryContainer/PolledProperties"]
+visible = false
+layout_mode = 2
+
+[node name="OnTheFly" type="FoldableContainer" parent="VBoxContainer/ScrollContainer/CategoryContainer"]
+layout_mode = 2
+tooltip_text = "You can add elements to this category from your code by calling
+
+get_tree().call_group(\"Inspector\", \"set_value\", id, data)
+
+For details see documentation of the Inspector Node.
+
+
+
+"
+theme_override_font_sizes/font_size = 15
+theme_override_styles/title_panel = ExtResource("1_wrpjc")
+theme_override_styles/title_hover_panel = ExtResource("1_pwlwo")
+theme_override_styles/title_collapsed_panel = ExtResource("1_wrpjc")
+theme_override_styles/title_collapsed_hover_panel = ExtResource("1_pwlwo")
+theme_override_styles/focus = ExtResource("2_6em08")
+folded = true
+title = "On the fly"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ScrollContainer/CategoryContainer/OnTheFly"]
+visible = false
+layout_mode = 2

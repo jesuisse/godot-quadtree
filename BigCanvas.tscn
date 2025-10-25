@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3 uid="uid://cwcirfcfqejnq"]
+
+[ext_resource type="Script" uid="uid://c324x65up1evu" path="res://big_canvas.gd" id="1_sto57"]
+[ext_resource type="Script" uid="uid://can4ceyq2sn8l" path="res://origin_2d.gd" id="2_dlcpr"]
+
+[node name="BigCanvas" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+color = Color(0.1484375, 0.1484375, 0.1484375, 1)
+script = ExtResource("1_sto57")
+
+[node name="Origin2D" type="Node2D" parent="."]
+position = Vector2(0, 100)
+script = ExtResource("2_dlcpr")
+
+[connection signal="resized" from="." to="." method="_on_resized"]

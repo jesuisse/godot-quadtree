@@ -1,0 +1,63 @@
+[gd_scene load_steps=4 format=3 uid="uid://htjdrakr7gdr"]
+
+[ext_resource type="LabelSettings" uid="uid://d285qkjev2woh" path="res://addons/inspector/theme/main_data_label_settings.tres" id="1_l2nom"]
+[ext_resource type="PackedScene" uid="uid://cgvga4n6jcqcg" path="res://addons/inspector/datatypes/ValueType_Vector2.tscn" id="2_lgbtb"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l2nom"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.09375, 0.09375, 0.09375, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Transform2D" type="PanelContainer"]
+offset_right = 172.0
+offset_bottom = 30.0
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_styles/panel = SubResource("StyleBoxFlat_l2nom")
+
+[node name="MatrixComponents" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="ComponentX" type="HBoxContainer" parent="MatrixComponents"]
+layout_mode = 2
+
+[node name="LabelX" type="Label" parent="MatrixComponents/ComponentX"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "x"
+label_settings = ExtResource("1_l2nom")
+
+[node name="Vector2X" parent="MatrixComponents/ComponentX" instance=ExtResource("2_lgbtb")]
+layout_mode = 2
+
+[node name="ComponentY" type="HBoxContainer" parent="MatrixComponents"]
+layout_mode = 2
+
+[node name="LabelY" type="Label" parent="MatrixComponents/ComponentY"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "y"
+label_settings = ExtResource("1_l2nom")
+
+[node name="Vector2Y" parent="MatrixComponents/ComponentY" instance=ExtResource("2_lgbtb")]
+layout_mode = 2
+
+[node name="ComponentO" type="HBoxContainer" parent="MatrixComponents"]
+layout_mode = 2
+
+[node name="LabelO" type="Label" parent="MatrixComponents/ComponentO"]
+layout_mode = 2
+size_flags_horizontal = 2
+text = "o"
+label_settings = ExtResource("1_l2nom")
+
+[node name="Vector2O" parent="MatrixComponents/ComponentO" instance=ExtResource("2_lgbtb")]
+layout_mode = 2
