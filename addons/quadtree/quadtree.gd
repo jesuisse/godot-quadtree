@@ -14,17 +14,23 @@ extends Resource
 ## direction of the splits alternates unless you have a perfect square, in 
 ## which case this implementation fails.
 
-class SubtreeList extends Resource:
-	
+
+## This is a helper class that encapsulates a pre-allocated Array which will
+## accept elements one by one and grow at the end. It can also be iterated over.
+class SubtreeList extends Resource:	
 	var list
 	var first_free
 
-	func _init(size):
+	func _init(size:=64):
 		list = []
 		list.resize(size)
 		first_free = 0
 	
-	func push_back(item): 
+	## Add one element at the end 
+	func push_back(item):
+		if first_free == list.size():
+			# double our size if we've run out of preallocated space
+			list.resize(first_free * 2)
 		list[first_free] = item
 		first_free += 1
 	
