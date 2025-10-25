@@ -14,7 +14,33 @@ extends Resource
 ## direction of the splits alternates unless you have a perfect square, in 
 ## which case this implementation fails.
 
+class SubtreeList extends Resource:
+	
+	var list
+	var first_free
 
+	func _init(size):
+		list = []
+		list.resize(size)
+		first_free = 0
+	
+	func push_back(item): 
+		list[first_free] = item
+		first_free += 1
+	
+	func should_continue(arg):
+		return arg[0] < first_free
+	
+	func _iter_init(arg):
+		arg[0] = 0
+		return should_continue(arg)
+	
+	func _iter_next(arg):
+		arg[0] += 1
+		return should_continue(arg)
+	
+	func _iter_get(current):
+		return list[current]
 
 
 ## QuadTreeNode
@@ -45,29 +71,28 @@ class QuadTreeNode extends Resource:
 		return first != null
 
 
-	func find_touched_subtrees(obj_bounding_box: Rect2):
+	func find_touched_subtrees(obj_bounding_box: Rect2, results: SubtreeList):
 		var obj_bb = obj_bounding_box
-		var nodes = []
+		
 		if bbox.intersects(obj_bb):
 			# reduce the bounding box to the area we enclose
 			obj_bb = bbox.intersection(obj_bb)	
 		
 		if elements.size() > 0:
-			nodes.append(self)
+			results.push_back(self)
+			
 		
 		if not has_children():
-			return nodes
+			return
 		
 		if first.bbox.encloses(obj_bb):	
-			nodes.append_array(first.find_touched_subtrees(obj_bb))			
+			first.find_touched_subtrees(obj_bb, results)
 		elif second.bbox.encloses(obj_bb):
-			nodes.append_array(second.find_touched_subtrees(obj_bb))			
+			second.find_touched_subtrees(obj_bb, results)
 		else:
-			nodes.append_array(first.find_touched_subtrees(obj_bb))
-			nodes.append_array(second.find_touched_subtrees(obj_bb))
-		
-		return nodes
-	
+			first.find_touched_subtrees(obj_bb, results)
+			second.find_touched_subtrees(obj_bb, results)
+
 
 	# Returns the QuadTreeElement which encloses the given bounding box.
 	func find_enclosing_subtree(obj_bounding_box: Rect2):
@@ -224,7 +249,7 @@ func add_object(object: Object) -> bool:
 ## Note: The returned value is a Dictionary with the objects stored in the keys.
 func get_candidate_objects(obj_bounding_box: Rect2):
 	var nodes = find_touched_subtrees(obj_bounding_box)
-	var objects = {}
+	var objects = {}	
 	for node in nodes:
 		for obj in node.elements:
 			if obj in objects:
@@ -237,7 +262,10 @@ func get_candidate_objects(obj_bounding_box: Rect2):
 ## Given a bounding box, this finds all the subtrees which contain elements 
 ## which must be checked.
 func find_touched_subtrees(bounding_box: Rect2):
-	return _root.find_touched_subtrees(bounding_box)
+	var results = SubtreeList.new(500)
+	_root.find_touched_subtrees(bounding_box, results)
+	return results
+	
 
 
 ## Returns the subtree that fully contains the bounding box.
