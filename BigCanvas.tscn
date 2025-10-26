@@ -19,4 +19,8 @@ script = ExtResource("1_sto57")
 position = Vector2(0, 100)
 script = ExtResource("2_dlcpr")
 
+[node name="SetupTimer" type="Timer" parent="."]
+wait_time = 0.05
+
 [connection signal="resized" from="." to="." method="_on_resized"]
+[connection signal="timeout" from="SetupTimer" to="." method="_on_setup_timer_timeout"]
