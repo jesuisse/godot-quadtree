@@ -12,28 +12,35 @@ const ColoredRect = preload("colored_rect.gd")
 		canvas_rect = x
 		# TODO: we need to recreate the quadtree!!!
 
+## This is the parent node of all objects the quadtree manages.
 @onready var origin = $Origin2D
 
+# holds the quadtree which manages the objects
 var quadtree
 
+# used while we are panning the view
 var _pan_origin_offset = null
 
 var mouse_bb : Rect2
 
+# a dictionary of all managed objects which are currently in the scene tree
 var current_objects : Dictionary
 
 
-
+## Sets the view back to the origin
 func set_origin_to_view_center() -> void:
 	if not origin:
 		return
 	set_origin(Vector2(size.x/2, size.y/2))
-	
+
+## Pans the view	
 func set_origin(origin_position: Vector2) -> void:
 	origin.position = origin_position
 	origin.set_view_rect(Rect2(-origin.position, size))
 	origin.queue_redraw()	
 
+## This figures out which objects are currently in the tree and which ones *should*
+## be in the tree, and synchronizes the scene tree with the should-be state.
 func swap_objects_in_tree():
 	var view_rect = Rect2(-origin.position, size)
 
@@ -62,8 +69,7 @@ func _gui_input(event):
 				_pan_origin_offset = null
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			print("List count: ", QuadTree.PreAllocatedList._list_count)			
-			print("Resize Ops: ", QuadTree.PreAllocatedList._resize_ops_count)
-			print(quadtree._avg_query_size_samples)
+			print("Resize Ops: ", QuadTree.PreAllocatedList._resize_ops_count)			
 	elif event is InputEventMouseMotion:		
 		if _pan_origin_offset != null:			
 			set_origin(event.position - _pan_origin_offset)
@@ -80,9 +86,22 @@ func _draw():
 	for obj in mouse_objs:
 		var r = obj.get_bounding_box()
 		draw_rect(Rect2(origin.position+r.position, r.size), Color.MAGENTA, false, 2, false)
+
+	draw_string(ThemeDB.fallback_font, Vector2(20, 20), str(current_objects.size()) + " objects on screen")
+	draw_string(ThemeDB.fallback_font, Vector2(20, 50), str(mouse_objs.size()) + " objects in mouse window")
+	draw_string(ThemeDB.fallback_font, Vector2(20, 80), str(quadtree._last_query_duration_msecs) + " msec for last quadtree query")
+	
+	draw_string(ThemeDB.fallback_font, Vector2(size.x/2, 20), "hold middle mouse button to pan", HORIZONTAL_ALIGNMENT_CENTER)
+	
+	draw_string(ThemeDB.fallback_font, Vector2(20, size.y-30), str(-(origin.position.x-size.x/2)) + "," + str(-(origin.position.y-size.y/2)))
+	
+
 	
 func _on_resized() -> void:
 	set_origin_to_view_center()
+	if origin:
+		swap_objects_in_tree()
+	
 
 var objects_created = 0
 

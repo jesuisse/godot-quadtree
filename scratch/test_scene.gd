@@ -30,7 +30,7 @@ func on_canvas_resized():
 	
 	print("Create new objects")
 	for child in $Canvas.get_children():
-		quadtree.add_object(child)
+		quadtree.add_object(child, child.get_bounding_box())
 		
 	queue_redraw()
 

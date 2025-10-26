@@ -12,7 +12,7 @@ grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 1
-color = Color(0.1484375, 0.1484375, 0.1484375, 1)
+color = Color(0.12109375, 0.12109375, 0.12109375, 1)
 script = ExtResource("1_sto57")
 
 [node name="Origin2D" type="Node2D" parent="."]

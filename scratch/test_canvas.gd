@@ -37,7 +37,7 @@ func _draw():
 				
 		for subtree in hovered_subtrees:
 			for element in subtree.elements:
-				var r = quadtree.get_bounding_box(element)
+				var r = element.object.get_bounding_box()
 				r.grow(1)
 				if element in candidates:
 					draw_rect(r, Color.MAGENTA, false, 2, false)
@@ -90,10 +90,10 @@ func _input(event):
 		
 		var subtrees = quadtree.find_touched_subtrees(mouse_bbox)
 		hovered_subtrees = subtrees
-		candidates = quadtree.get_candidate_objects(mouse_bbox)
+		candidates = quadtree.query(mouse_bbox)
 		var n = 0
 		for st in subtrees:
 			n += st.elements.size()
 		_dbg("Total count", n)
-		_dbg("Found count", len(candidates))
+		_dbg("Found count", candidates.size())
 		queue_redraw()

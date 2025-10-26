@@ -1,6 +1,6 @@
 extends Resource
-## (c) 2025 by Pascal Schuppli
-## QuadTree implementation
+## (c) 2025-present by Pascal Schuppli
+## QuadTree implementation. This code is licensed to you under the MIT license.
 ##
 ## This implementation assumes that we need to accomodate a number of objects
 ## we don't know in advance, and so there is no attempt to optimize the tree.
@@ -372,14 +372,13 @@ func find_touched_subtrees(query_bounding_box: Rect2):
 	var expected_size = _touched_subtree_history.get_max(int(area))
 	if expected_size == null:
 		expected_size = 3*_max_depth
-	var results = PreAllocatedList.new(expected_size)
+	var results = PreAllocatedList.new(int(expected_size))
 	if not _root.bbox.encloses(query_bounding_box):
 		# make sure we have a valid bounding box
 		query_bounding_box = _root.bbox.intersection(query_bounding_box)
 	# TODO: we should now check whether the intersection is not empty	
 	_root.find_touched_subtrees(query_bounding_box, results)	
-	_touched_subtree_history.record_sample(area, results.size())
-	print("expected ", expected_size, " actual ", results.size())
+	_touched_subtree_history.record_sample(area, results.size())	
 	return results
 
 func get_depth():

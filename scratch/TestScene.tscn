@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://bjjkrmaclgnq1"]
+
+[ext_resource type="Script" uid="uid://drul5e6fl5rsc" path="res://scratch/test_scene.gd" id="1_hj2k5"]
+[ext_resource type="Script" uid="uid://b5fy8biet6foo" path="res://scratch/test_canvas.gd" id="2_su31k"]
+[ext_resource type="PackedScene" uid="uid://dghn0ykqh30fi" path="res://addons/inspector/inspector.tscn" id="3_p2fu0"]
+
+[node name="HSplitContainer" type="HSplitContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_hj2k5")
+
+[node name="Canvas" type="ColorRect" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.23046875, 0.23046875, 0.23046875, 1)
+script = ExtResource("2_su31k")
+
+[node name="Inspector" parent="." groups=["Inspector"] instance=ExtResource("3_p2fu0")]
+layout_mode = 2
